@@ -1,0 +1,11 @@
+<h1>Time in {{ city }}</h1>
+<p>Current time: {{ time }}</p>
+<form method="get">
+  <select name="city">
+    {% for c in cities %}
+    <option value="{{ c }}">{{ c }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Show</button>
+</form>
+<a href="/">Back</a>
