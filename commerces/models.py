@@ -1,22 +1,23 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.contrib.auth.models import User
+from abstracts.models import AbstractSoftDeletableModel
 from catalogs.models import Restaurant
 
-class Address(models.Model):
+class Address(AbstractSoftDeletableModel):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='addresses')
     city = models.CharField(max_length=100)
     street = models.CharField(max_length=100)
     house_number = models.CharField(max_length=20)
     def __str__(self): return f'{self.city}, {self.street} {self.house_number}'
 
-class PromoCode(models.Model):
+class PromoCode(AbstractSoftDeletableModel):
     code = models.CharField(max_length=50, unique=True)  # уникальность по заданию
     discount_percent = models.DecimalField(max_digits=5, decimal_places=2,
                                            validators=[MinValueValidator(0), MaxValueValidator(100)])
     def __str__(self): return self.code
 
-class Order(models.Model):
+class Order(AbstractSoftDeletableModel):
     STATUS_CHOICES = [
         ('new', 'New'),
         ('confirmed', 'Confirmed'),
@@ -38,7 +39,7 @@ class Order(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     def __str__(self): return f'Order #{self.id} [{self.status}]'
 
-class OrderItem(models.Model):
+class OrderItem(AbstractSoftDeletableModel):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
     # snapshot:
     item_name = models.CharField(max_length=100)
@@ -48,13 +49,13 @@ class OrderItem(models.Model):
 
     def __str__(self): return f'{self.item_name} x{self.quantity}'
 
-class OrderItemOption(models.Model):
+class OrderItemOption(AbstractSoftDeletableModel):
     order_item = models.ForeignKey(OrderItem, on_delete=models.CASCADE, related_name='options')
     option_name = models.CharField(max_length=100)
     price_delta = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])
     def __str__(self): return self.option_name
 
-class OrderPromo(models.Model):
+class OrderPromo(AbstractSoftDeletableModel):
     order = models.ForeignKey(Order, on_delete=models.CASCADE)
     promo = models.ForeignKey(PromoCode, on_delete=models.CASCADE)
     applied_amount = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])

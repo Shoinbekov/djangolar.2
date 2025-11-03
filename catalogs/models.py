@@ -1,25 +1,26 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from abstracts.models import AbstractSoftDeletableModel
 
-class Cuisine(models.Model):
+class Cuisine(AbstractSoftDeletableModel):
     name = models.CharField(max_length=50, unique=True)
     def __str__(self): return self.name
 
-class Restaurant(models.Model):
+class Restaurant(AbstractSoftDeletableModel):
     name = models.CharField(max_length=100)
     address = models.TextField(blank=True)
     cuisines = models.ManyToManyField(Cuisine, blank=True, related_name='restaurants')
     def __str__(self): return self.name
 
-class Category(models.Model):
+class Category(AbstractSoftDeletableModel):
     name = models.CharField(max_length=50, unique=True)
     def __str__(self): return self.name
 
-class Option(models.Model):
+class Option(AbstractSoftDeletableModel):
     name = models.CharField(max_length=50, unique=True)
     def __str__(self): return self.name
 
-class MenuItem(models.Model):
+class MenuItem(AbstractSoftDeletableModel):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='menu_items')
     name = models.CharField(max_length=100)
     base_price = models.DecimalField(max_digits=8, decimal_places=2, validators=[MinValueValidator(0)])
@@ -31,7 +32,7 @@ class MenuItem(models.Model):
 
     def __str__(self): return self.name
 
-class ItemCategory(models.Model):
+class ItemCategory(AbstractSoftDeletableModel):
     item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     position = models.PositiveIntegerField(default=0)
@@ -42,7 +43,7 @@ class ItemCategory(models.Model):
 
     def __str__(self): return f'{self.item} → {self.category} ({self.position})'
 
-class ItemOption(models.Model):
+class ItemOption(AbstractSoftDeletableModel):
     item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
     option = models.ForeignKey(Option, on_delete=models.CASCADE)
     price_delta = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(0)])
@@ -54,7 +55,7 @@ class ItemOption(models.Model):
     def __str__(self): return f'{self.item} + {self.option} (Δ {self.price_delta})'
 
 # По заданию упоминаются зоны доставки — простая модель
-class DeliveryZone(models.Model):
+class DeliveryZone(AbstractSoftDeletableModel):
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='delivery_zones')
     name = models.CharField(max_length=50)
     city = models.CharField(max_length=100, blank=True)

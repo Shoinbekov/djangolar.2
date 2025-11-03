@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'main',
     'catalogs',
     'commerces',
+    'seeds',
 ]
 
 MIDDLEWARE = [
