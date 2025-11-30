@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>City Time</title>
+</head>
+<body>
+    <h1>City Time</h1>
+
+    <form method="get">
+        <label for="city">Select a city:</label>
+        <select name="city" id="city" onchange="this.form.submit()">
+            {% for c in cities %}
+                <option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if city %}
+        <h2>Current time in {{ city }}: {{ time }}</h2>
+    {% endif %}
+
+    <p><a href="/">Back to home</a></p>
+</body>
+</html>
